@@ -27,17 +27,17 @@ INSERT INTO demo_txn.ext_result SELECT 'fs_cashflow_13w', 'feishu', 'fs_cashflow
 INSERT INTO demo_txn.ext_result SELECT 'fs_working_capital_ccc', 'feishu', 'fs_working_capital_ccc', fs_version(),
   fs_working_capital_ccc(avg_inventory, ar, ap, cogs, revenue, period_days) FROM demo_if.v_period_metrics;
 
-INSERT INTO demo_txn.ext_result SELECT 'sxm_duplicate_payment', 'shixiemeng', 'sxm_duplicate_payment', '0.1.0',
+INSERT INTO demo_txn.ext_result SELECT 'sxm_duplicate_payment', 'shixiemeng', 'sxm_duplicate_payment', '0.2.0',
   sxm_duplicate_payment(payments, (SELECT num_value::int FROM demo_src.param WHERE param_name = 'dup_window_days'), 0) FROM demo_if.v_sxm_payments;
-INSERT INTO demo_txn.ext_result SELECT 'sxm_structuring_detect', 'shixiemeng', 'sxm_structuring_detect', '0.1.0',
+INSERT INTO demo_txn.ext_result SELECT 'sxm_structuring_detect', 'shixiemeng', 'sxm_structuring_detect', '0.2.0',
   sxm_structuring_detect(payments, (SELECT (num_value * 100)::bigint FROM demo_src.param WHERE param_name = 'approval_threshold'),
     (SELECT num_value::int FROM demo_src.param WHERE param_name = 'struct_window_days'),
     (SELECT num_value::int FROM demo_src.param WHERE param_name = 'struct_min_split')) FROM demo_if.v_sxm_structuring;
-INSERT INTO demo_txn.ext_result SELECT 'sxm_vendor_employee_collision', 'shixiemeng', 'sxm_vendor_employee_collision', '0.1.0',
+INSERT INTO demo_txn.ext_result SELECT 'sxm_vendor_employee_collision', 'shixiemeng', 'sxm_vendor_employee_collision', '0.2.0',
   sxm_vendor_employee_collision(vendors, employees) FROM demo_if.v_sxm_vendors, demo_if.v_sxm_employees;
-INSERT INTO demo_txn.ext_result SELECT 'sxm_offhours_posting', 'shixiemeng', 'sxm_offhours_posting', '0.1.0',
+INSERT INTO demo_txn.ext_result SELECT 'sxm_offhours_posting', 'shixiemeng', 'sxm_offhours_posting', '0.2.0',
   sxm_offhours_posting(postings) FROM demo_if.v_sxm_postings;
-INSERT INTO demo_txn.ext_result SELECT 'sxm_journal_anomaly', 'shixiemeng', 'sxm_journal_anomaly', '0.1.0',
+INSERT INTO demo_txn.ext_result SELECT 'sxm_journal_anomaly', 'shixiemeng', 'sxm_journal_anomaly', '0.2.0',
   sxm_journal_anomaly(entries, pairs, (SELECT num_value::int FROM demo_src.param WHERE param_name = 'late_reversal_days'))
 FROM demo_if.v_sxm_journal, demo_if.v_sxm_allowed_pairs;
 

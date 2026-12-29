@@ -14,7 +14,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "不認得的參數：$1" >&2; exit 2 ;;
   esac
 done
-PSQL=(psql -X -v ON_ERROR_STOP=1 -q "${CONN[@]}")
+PSQL=(psql -v ON_ERROR_STOP=1 -q "${CONN[@]}")
 for ext in kuanwei luxigui feishu shixiemeng; do
   if ! "${PSQL[@]}" -Atc "select 1 from pg_extension where extname='$ext'" | grep -q 1; then
     echo "這個資料庫尚未安裝擴充 $ext" >&2

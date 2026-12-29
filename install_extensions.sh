@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# 下載四個擴充的 v0.1.0 發布套件（PostgreSQL 19、linux x86_64），核對 sha256，
+# 下載四個擴充的 v0.2.0 發布套件（PostgreSQL 19、linux x86_64），核對 sha256，
 # 並安裝到 pg_config 所指的 PostgreSQL 目錄。
 #
 # 用法：./install_extensions.sh [pg_config 路徑]
-# 寫入 PostgreSQL 安裝目錄通常需要系統管理員權限，例如：
-#   sudo ./install_extensions.sh
+# 寫入 PostgreSQL 安裝目錄通常需要系統管理員權限，請以系統管理員身分執行本腳本。
 # 本腳本只安裝擴充檔案，不會建立資料庫，也不會執行 CREATE EXTENSION。
 set -euo pipefail
 
@@ -15,8 +14,8 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 for ext in kuanwei luxigui feishu shixiemeng; do
-  base="https://github.com/bunko666-cloud/$ext/releases/download/v0.1.0"
-  pkg="$ext-v0.1.0-pg19-linux-x86_64.tar.gz"
+  base="https://github.com/bunko666-cloud/$ext/releases/download/v0.2.0"
+  pkg="$ext-v0.2.0-pg19-linux-x86_64.tar.gz"
   curl -fsSL -o "$WORK/$pkg" "$base/$pkg"
   curl -fsSL -o "$WORK/$pkg.sha256" "$base/$pkg.sha256"
   (cd "$WORK" && sha256sum -c "$pkg.sha256")

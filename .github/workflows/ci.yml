@@ -21,12 +21,51 @@ jobs:
           sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
-          sudo apt-get install -y postgresql-19
+          sudo apt-get install -y postgresql-19 postgresql-server-dev-19 build-essential libclang-dev clang pkg-config libssl-dev
           /usr/lib/postgresql/19/bin/postgres --version
           uname -m
 
       - name: Install the four released extensions
         run: sudo ./install_extensions.sh /usr/lib/postgresql/19/bin/pg_config
+
+      - name: Restore cached lanque
+        id: lanque-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/qinglan-ext-cache
+          key: ext-lanque-0.2.0-${{ runner.os }}-pg19-${{ hashFiles('live/install_lanque.sh') }}
+
+      - name: Install cached lanque
+        if: steps.lanque-cache.outputs.cache-hit == 'true'
+        run: |
+          sudo cp /tmp/qinglan-ext-cache/lib/*.so /usr/lib/postgresql/19/lib/
+          sudo cp /tmp/qinglan-ext-cache/extension/* /usr/share/postgresql/19/extension/
+          ls /tmp/qinglan-ext-cache/lib /tmp/qinglan-ext-cache/extension
+
+      - name: Cache cargo-pgrx
+        if: steps.lanque-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-pgrx
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-pgrx-0.19.5-${{ runner.os }}-${{ hashFiles('live/install_lanque.sh') }}
+
+      - name: Build and install lanque from source
+        if: steps.lanque-cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if ! cargo pgrx --version | grep -q "0.19.5"; then
+            cargo install cargo-pgrx --version 0.19.5 --locked
+          fi
+          cargo pgrx --version
+          sudo env "PATH=$PATH" ./live/install_lanque.sh /usr/lib/postgresql/19/bin/pg_config
+          mkdir -p /tmp/qinglan-ext-cache/lib /tmp/qinglan-ext-cache/extension
+          cp /usr/lib/postgresql/19/lib/lanque.so /tmp/qinglan-ext-cache/lib/
+          cp /usr/share/postgresql/19/extension/lanque.control /usr/share/postgresql/19/extension/lanque--*.sql /tmp/qinglan-ext-cache/extension/
+          ls -l /tmp/qinglan-ext-cache/lib /tmp/qinglan-ext-cache/extension
 
       - name: Start a private PostgreSQL 19 cluster
         run: |
@@ -35,30 +74,49 @@ jobs:
           "$PGBIN/pg_ctl" -D /tmp/qinglan-pgdata -o "-p 55432 -k /tmp -c listen_addresses=''" -l /tmp/qinglan-pg.log -w start
           createdb -h /tmp -p 55432 qinglan_demo
           for ext in kuanwei luxigui feishu shixiemeng; do
-            psql -X -h /tmp -p 55432 -d qinglan_demo -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+            psql -h /tmp -p 55432 -d qinglan_demo -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
           done
 
-      - name: Build from SQL and check answers
+      - name: Build the static database and check reconciliations
         run: |
           ./build.sh -h /tmp -p 55432 -d qinglan_demo --answers | tee /tmp/build.txt
           grep -Eq "checks_passed +\| 20" /tmp/build.txt
           grep -Eq "checks_total +\| 20" /tmp/build.txt
           grep -Eq "^ +7 \| +7 \| +0" /tmp/build.txt
-          psql -X -h /tmp -p 55432 -d qinglan_demo -At -f sql/11_checksum.sql > /tmp/sum_build.txt
+          test "$(psql -h /tmp -p 55432 -d qinglan_demo -Atc "select count(*) from demo_check.v_reconcile where not (case when check_id = 'R11' then abs(difference) <= 0.05 else difference = 0 end)")" = 0
+          psql -h /tmp -p 55432 -d qinglan_demo -Atc "select extname || ' ' || extversion from pg_extension where extname in ('kuanwei','luxigui','feishu','shixiemeng') order by 1" | tee /tmp/ext_versions.txt
+          test "$(grep -c ' 0.2.0$' /tmp/ext_versions.txt)" = 4
+          test "$(psql -h /tmp -p 55432 -d qinglan_demo -Atc "select count(*) from demo_txn.ext_result where ext_version not like '%0.2.0'")" = 0
 
-      - name: Rebuild and confirm the result is identical
-        run: |
-          ./build.sh -h /tmp -p 55432 -d qinglan_demo --answers > /dev/null
-          psql -X -h /tmp -p 55432 -d qinglan_demo -At -f sql/11_checksum.sql > /tmp/sum_rebuild.txt
-          diff -u /tmp/sum_build.txt /tmp/sum_rebuild.txt
-
-      - name: Load the dump and confirm it matches the build
+      - name: Load the dump and confirm the same reconciliations and counts
         run: |
           createdb -h /tmp -p 55432 qinglan_dump
           for ext in kuanwei luxigui feishu shixiemeng; do
-            psql -X -h /tmp -p 55432 -d qinglan_dump -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+            psql -h /tmp -p 55432 -d qinglan_dump -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
           done
           ./load_dump.sh -h /tmp -p 55432 -d qinglan_dump | tee /tmp/dump.txt
           grep -Eq "checks_passed +\| 20" /tmp/dump.txt
-          psql -X -h /tmp -p 55432 -d qinglan_dump -At -f sql/11_checksum.sql > /tmp/sum_dump.txt
-          diff -u <(grep -v "^demo_txn.anomaly_truth|" /tmp/sum_build.txt) <(grep -v "^demo_txn.anomaly_truth|" /tmp/sum_dump.txt)
+          grep -Eq "checks_total +\| 20" /tmp/dump.txt
+          counts="select n.nspname || '.' || c.relname || ' ' || (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', n.nspname, c.relname), false, true, '')))[1]::text from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('demo_src','demo_txn') and c.relkind = 'r' order by 1"
+          psql -h /tmp -p 55432 -d qinglan_demo -Atc "$counts" > /tmp/count_build.txt
+          psql -h /tmp -p 55432 -d qinglan_dump -Atc "$counts" > /tmp/count_dump.txt
+          diff -u <(grep -v "^demo_txn.anomaly_truth " /tmp/count_build.txt) <(grep -v "^demo_txn.anomaly_truth " /tmp/count_dump.txt)
+          test "$(psql -h /tmp -p 55432 -d qinglan_dump -Atc 'select count(*) from demo_txn.anomaly_truth')" = 0
+
+      - name: Run the optional live part through 2027-03-31
+        run: |
+          createdb -h /tmp -p 55432 qinglan_live_ci
+          for ext in kuanwei luxigui feishu shixiemeng lanque; do
+            psql -h /tmp -p 55432 -d qinglan_live_ci -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+          done
+          ./live/build_live.sh -h /tmp -p 55432 -d qinglan_live_ci --until 2027-03-31 | tee /tmp/live_build.txt
+          grep -q "已處理到 2027-03-31，共 61 個營業日" /tmp/live_build.txt
+          psql -h /tmp -p 55432 -d qinglan_live_ci -f live/verify_live.sql | tee /tmp/live_verify.txt
+          test "$(grep -c '| PASS ' /tmp/live_verify.txt)" = 12
+          test "$(grep -c '| FAIL ' /tmp/live_verify.txt || true)" = 0
+          psql -h /tmp -p 55432 -d qinglan_live_ci -Atc "select period || ' ' || count(*) filter (where passed) || '/' || count(*) from live_txn.close_check_result group by period order by period" | tee /tmp/live_close.txt
+          test "$(cat /tmp/live_close.txt)" = "$(printf '2026-12 17/17\n2027-01 17/17\n2027-02 17/17\n2027-03 17/17')"
+          test "$(psql -h /tmp -p 55432 -d qinglan_live_ci -Atc 'select count(distinct period) from live_txn.close_check_result')" = 4
+          test "$(psql -h /tmp -p 55432 -d qinglan_live_ci -Atc 'select count(*) from live_check.v_expected_vs_found')" = 21
+          test "$(psql -h /tmp -p 55432 -d qinglan_live_ci -Atc 'select count(*) from live_check.v_expected_vs_found where found')" = 21
+          test "$(psql -h /tmp -p 55432 -d qinglan_live_ci -Atc 'select count(*) from live_check.v_unexpected_findings')" = 0

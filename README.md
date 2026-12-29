@@ -10,14 +10,20 @@ This repository is a fictional sample company database, Qinglan Lighting Co., Lt
 
 The period is 2026-Q4, ISO weeks 2026-W40 to 2026-W52. Sales demand feeds kuanwei MRP; planned orders become purchase orders and work orders; receipts, production, shipments, payments and journal entries follow. Twenty reconciliation checks tie inventory, AR, AP, cash, the general ledger and the extension results together.
 
-Requirements: PostgreSQL 19 on linux x86_64, and the v0.1.0 release packages of the four extensions. Create an empty database yourself, install the extensions, then run `./build.sh -d <database>` or load `dump/qinglan-demo-company.sql` with `./load_dump.sh`. The scripts never create or drop a database; a build only recreates the four `demo_*` schemas in the database you name. Connection settings come from the usual libpq environment variables or from `-h`, `-p`, `-U` and `-d`.
+Requirements: PostgreSQL 19 on linux x86_64, and the v0.2.0 release packages of the four extensions. Create an empty database yourself, install the extensions, then run `./build.sh -d <database>` or load `dump/qinglan-demo-company.sql` with `./load_dump.sh`. The scripts never create or drop a database; a build only recreates the four `demo_*` schemas in the database you name. Connection settings come from the usual libpq environment variables or from `-h`, `-p`, `-U` and `-d`.
 
 The planted audit cases are separated in `answers/`, so you can explore the data first. All data is fictional. License: PostgreSQL License.
+
+## 會自己運轉的部分（選用）
+
+`live/` 是選用的運轉部分：靜態版的資料在 2026-12-27 切帳後，由預存程序一天推進一個營業日，月底關帳並稽核。這個部分另外需要台灣藍鵲 [lanque](https://github.com/bunko666-cloud/lanque) 0.2.0；靜態版不需要 lanque。說明見 [live/README.md](live/README.md)。
+
+姊妹範例資料庫：[澄泉居家服務 chengquan-demo-company](https://github.com/bunko666-cloud/chengquan-demo-company)，虛構的到府服務公司。
 
 ## 環境
 
 - 建置與驗證環境：PostgreSQL 19.0（Debian 19.0-2.pgdg13+1），linux x86_64。
-- 四個擴充都使用各自 GitHub Release 的 v0.1.0 pg19 linux x86_64 套件。
+- 四個擴充都使用各自 GitHub Release 的 v0.2.0 pg19 linux x86_64 套件。
 - 發布套件只提供 linux x86_64，其他平台需要自行從原始碼建置擴充。
 
 ## 公司設定
@@ -41,16 +47,16 @@ The planted audit cases are separated in `answers/`, so you can explore the data
 
 | 擴充 | 版本 | 函式 | 用途 |
 |---|---|---|---|
-| [kuanwei](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.1.0) | 0.1.0 | `kw_validate_bom` | 檢查 BOM |
+| [kuanwei](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.2.0) | 0.2.0 | `kw_validate_bom` | 檢查 BOM |
 | | | `kw_cost_rollup` | 標準成本 |
 | | | `kw_mrp_net` | MRP 計畫訂單 |
 | | | `kw_manufacturing_variance` | 製造差異 |
-| [luxigui](https://github.com/bunko666-cloud/luxigui/releases/tag/v0.1.0) | 0.1.0 | `lxg_inventory_aging` | 庫齡 |
+| [luxigui](https://github.com/bunko666-cloud/luxigui/releases/tag/v0.2.0) | 0.2.0 | `lxg_inventory_aging` | 庫齡 |
 | | | `lxg_turnover_metrics` | 週轉與存貨天數 |
 | | | `lxg_rop_policy` | 補貨點 |
-| [feishu](https://github.com/bunko666-cloud/feishu/releases/tag/v0.1.0) | 0.1.0 | `fs_cashflow_13w` | 13 週現金 |
+| [feishu](https://github.com/bunko666-cloud/feishu/releases/tag/v0.2.0) | 0.2.0 | `fs_cashflow_13w` | 13 週現金 |
 | | | `fs_working_capital_ccc` | 現金循環 |
-| [shixiemeng](https://github.com/bunko666-cloud/shixiemeng/releases/tag/v0.1.0) | 0.1.0 | `sxm_duplicate_payment` | 重複付款 |
+| [shixiemeng](https://github.com/bunko666-cloud/shixiemeng/releases/tag/v0.2.0) | 0.2.0 | `sxm_duplicate_payment` | 重複付款 |
 | | | `sxm_structuring_detect` | 拆單 |
 | | | `sxm_vendor_employee_collision` | 供應商與員工資料重疊 |
 | | | `sxm_offhours_posting` | 非上班時間過帳 |
@@ -72,9 +78,9 @@ The planted audit cases are separated in `answers/`, so you can explore the data
 ## 安裝
 
 1. 安裝 PostgreSQL 19。
-2. 安裝四個擴充。腳本會下載 v0.1.0 套件並核對 sha256，寫入 PostgreSQL 安裝目錄通常需要系統管理員權限：
+2. 安裝四個擴充。腳本會下載 v0.2.0 套件並核對 sha256，寫入 PostgreSQL 安裝目錄通常需要系統管理員權限，請以系統管理員身分執行：
 
-       sudo ./install_extensions.sh
+       ./install_extensions.sh
 
 3. 自己建立一個空資料庫，並在其中安裝擴充：
 
@@ -136,7 +142,7 @@ The planted audit cases are separated in `answers/`, so you can explore the data
 
 - **製造差異要用最底層原料。** `kw_manufacturing_variance` 以成品的葉節點原料比較。如果把成品領用的半成品直接當成投入，半成品會被當成標準成本 0 的項目，差異數字會失真。本資料庫先把領用的半成品，按半成品工單的實際領料比例換算成原料，見 `demo_if.v_kw_variance_input`。
 - **非上班時間過帳也會標出假日的自動分錄。** `sxm_offhours_posting` 對週末與下班時間只標人工分錄，但假日的分錄即使是自動產生也會列入 `flagged_ids`。本資料庫設定假日不作業，落在補假日的單據順延到工作日。
-- **MRP 前置時間的鍵名是 `lead_time_periods`。** 寫成 `lead_time` 不會報錯，但會被當成 0。
+- **MRP 前置時間的鍵名是 `lead_time_periods`。** 0.2.0 遇到不認得的鍵名（例如寫成 `lead_time`）會直接報錯。
 - 食蟹獴的金額單位是分。
 
 ## 授權

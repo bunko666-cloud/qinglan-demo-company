@@ -25,7 +25,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-PSQL=(psql -X -v ON_ERROR_STOP=1 -q "${CONN[@]}")
+PSQL=(psql -v ON_ERROR_STOP=1 -q "${CONN[@]}")
 
 if ! "${PSQL[@]}" -d postgres -Atc "select 1" >/dev/null 2>&1 && ! "${PSQL[@]}" -Atc "select 1" >/dev/null 2>&1; then
   echo "無法連線。請確認資料庫已建立，並設定 PGHOST、PGPORT、PGUSER、PGDATABASE 或使用 -d。" >&2
@@ -40,7 +40,7 @@ for ext in kuanwei luxigui feishu shixiemeng; do
 done
 if [[ ${#missing[@]} -gt 0 ]]; then
   echo "這個資料庫尚未安裝擴充：${missing[*]}" >&2
-  echo "請先安裝四個擴充的 v0.1.0，例如：./install_extensions.sh，然後 CREATE EXTENSION。" >&2
+  echo "請先安裝四個擴充的 v0.2.0，例如：./install_extensions.sh，然後 CREATE EXTENSION。" >&2
   exit 1
 fi
 

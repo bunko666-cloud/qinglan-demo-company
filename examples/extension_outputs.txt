@@ -1,4 +1,4 @@
-== 擴充版本|feishu 0.1.0, kuanwei 0.1.0, luxigui 0.1.0, shixiemeng 0.1.0
+== 擴充版本|feishu 0.2.0, kuanwei 0.2.0, luxigui 0.2.0, shixiemeng 0.2.0
 == kw_validate_bom|{"valid": true, "cycles": [], "edge_count": 18, "leaf_items": ["RM-BOX", "RM-CAP", "RM-DIFF", "RM-FRAME", "RM-HOUSING", "RM-IC", "RM-LED", "RM-LENS", "RM-PASTE", "RM-PCB", "RM-PCB-D", "RM-SCREW"], "node_count": 16, "root_items": ["FG-HIGHBAY-150", "FG-PANEL-40"], "invalid_edges": [], "duplicate_edges": []}
 == kw_cost_rollup 成品|{
     "FG-PANEL-40": {
