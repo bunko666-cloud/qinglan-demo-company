@@ -48,7 +48,7 @@ jobs:
 
       - name: Rebuild and confirm the result is identical
         run: |
-          ./build.sh -h /tmp -p 55432 -d qinglan_demo > /dev/null
+          ./build.sh -h /tmp -p 55432 -d qinglan_demo --answers > /dev/null
           psql -X -h /tmp -p 55432 -d qinglan_demo -At -f sql/11_checksum.sql > /tmp/sum_rebuild.txt
           diff -u /tmp/sum_build.txt /tmp/sum_rebuild.txt
 
