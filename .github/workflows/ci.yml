@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 19
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-19
+          /usr/lib/postgresql/19/bin/postgres --version
+          uname -m
+
+      - name: Install the four released extensions
+        run: sudo ./install_extensions.sh /usr/lib/postgresql/19/bin/pg_config
+
+      - name: Start a private PostgreSQL 19 cluster
+        run: |
+          PGBIN=/usr/lib/postgresql/19/bin
+          "$PGBIN/initdb" -D /tmp/qinglan-pgdata -U "$USER" --auth=trust -E UTF8 --locale=C.UTF-8
+          "$PGBIN/pg_ctl" -D /tmp/qinglan-pgdata -o "-p 55432 -k /tmp -c listen_addresses=''" -l /tmp/qinglan-pg.log -w start
+          createdb -h /tmp -p 55432 qinglan_demo
+          for ext in kuanwei luxigui feishu shixiemeng; do
+            psql -X -h /tmp -p 55432 -d qinglan_demo -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+          done
+
+      - name: Build from SQL and check answers
+        run: |
+          ./build.sh -h /tmp -p 55432 -d qinglan_demo --answers | tee /tmp/build.txt
+          grep -Eq "checks_passed +\| 20" /tmp/build.txt
+          grep -Eq "checks_total +\| 20" /tmp/build.txt
+          grep -Eq "^ +7 \| +7 \| +0" /tmp/build.txt
+          psql -X -h /tmp -p 55432 -d qinglan_demo -At -f sql/11_checksum.sql > /tmp/sum_build.txt
+
+      - name: Rebuild and confirm the result is identical
+        run: |
+          ./build.sh -h /tmp -p 55432 -d qinglan_demo > /dev/null
+          psql -X -h /tmp -p 55432 -d qinglan_demo -At -f sql/11_checksum.sql > /tmp/sum_rebuild.txt
+          diff -u /tmp/sum_build.txt /tmp/sum_rebuild.txt
+
+      - name: Load the dump and confirm it matches the build
+        run: |
+          createdb -h /tmp -p 55432 qinglan_dump
+          for ext in kuanwei luxigui feishu shixiemeng; do
+            psql -X -h /tmp -p 55432 -d qinglan_dump -v ON_ERROR_STOP=1 -c "CREATE EXTENSION $ext"
+          done
+          ./load_dump.sh -h /tmp -p 55432 -d qinglan_dump | tee /tmp/dump.txt
+          grep -Eq "checks_passed +\| 20" /tmp/dump.txt
+          psql -X -h /tmp -p 55432 -d qinglan_dump -At -f sql/11_checksum.sql > /tmp/sum_dump.txt
+          diff -u /tmp/sum_build.txt /tmp/sum_dump.txt

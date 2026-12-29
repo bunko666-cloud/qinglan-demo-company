@@ -1,0 +1,257 @@
+== 擴充版本|feishu 0.1.0, kuanwei 0.1.0, luxigui 0.1.0, shixiemeng 0.1.0
+== kw_validate_bom|{"valid": true, "cycles": [], "edge_count": 18, "leaf_items": ["RM-BOX", "RM-CAP", "RM-DIFF", "RM-FRAME", "RM-HOUSING", "RM-IC", "RM-LED", "RM-LENS", "RM-PASTE", "RM-PCB", "RM-PCB-D", "RM-SCREW"], "node_count": 16, "root_items": ["FG-HIGHBAY-150", "FG-PANEL-40"], "invalid_edges": [], "duplicate_edges": []}
+== kw_cost_rollup 成品|{
+    "FG-PANEL-40": {
+        "llc": 0,
+        "item": "FG-PANEL-40",
+        "this_level": {
+            "labor": 56,
+            "material": 0,
+            "overhead": 32,
+            "subcontract": 0
+        },
+        "lower_level": {
+            "labor": 28.8,
+            "material": 464.746,
+            "overhead": 16.2,
+            "subcontract": 0
+        },
+        "total_buckets": {
+            "labor": 84.8,
+            "material": 464.746,
+            "overhead": 48.2,
+            "subcontract": 0
+        },
+        "total_unit_cost": 597.746
+    },
+    "FG-HIGHBAY-150": {
+        "llc": 0,
+        "item": "FG-HIGHBAY-150",
+        "this_level": {
+            "labor": 98,
+            "material": 0,
+            "overhead": 56,
+            "subcontract": 0
+        },
+        "lower_level": {
+            "labor": 44.8,
+            "material": 933.626,
+            "overhead": 25.2,
+            "subcontract": 0
+        },
+        "total_buckets": {
+            "labor": 142.8,
+            "material": 933.626,
+            "overhead": 81.2,
+            "subcontract": 0
+        },
+        "total_unit_cost": 1157.626
+    }
+}
+== kw_mrp_net 計畫訂單（依料號彙總）|FG-HIGHBAY-150|WO|13|225|1
+== kw_mrp_net 計畫訂單（依料號彙總）|FG-PANEL-40|WO|12|1204|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-BOX|PO|7|1400|0
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-CAP|PO|5|5000|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-DIFF|PO|11|1168.08|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-FRAME|PO|11|1124|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-HOUSING|PO|9|185|0
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-IC|PO|9|1250|2
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-LED|PO|9|45000|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-LENS|PO|11|207.25|0
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-PASTE|PO|2|20|0
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-PCB|PO|11|1384|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-PCB-D|PO|9|1250|1
+== kw_mrp_net 計畫訂單（依料號彙總）|RM-SCREW|PO|2|1000|0
+== kw_mrp_net 計畫訂單（依料號彙總）|SA-DRV|WO|10|1400|1
+== kw_mrp_net 計畫訂單（依料號彙總）|SA-LED-MOD|WO|12|1584|1
+== kw_mrp_net 前 8 筆計畫訂單|1|FG-HIGHBAY-150|WO|2026-W40|2026-W40|5|t
+== kw_mrp_net 前 8 筆計畫訂單|2|FG-PANEL-40|WO|2026-W40|2026-W40|47|t
+== kw_mrp_net 前 8 筆計畫訂單|3|RM-CAP|PO|2026-W40|2026-W40|1000|t
+== kw_mrp_net 前 8 筆計畫訂單|4|RM-DIFF|PO|2026-W40|2026-W40|58.32|t
+== kw_mrp_net 前 8 筆計畫訂單|5|RM-FRAME|PO|2026-W40|2026-W40|36|t
+== kw_mrp_net 前 8 筆計畫訂單|6|RM-IC|PO|2026-W40|2026-W40|150|t
+== kw_mrp_net 前 8 筆計畫訂單|7|RM-LED|PO|2026-W40|2026-W40|5000|t
+== kw_mrp_net 前 8 筆計畫訂單|8|RM-PCB|PO|2026-W40|2026-W40|25|t
+== 計畫訂單對應的採購單明細|PO-2026-W40-S01|1|RM-LED|5000|2026-W40|2026-W40
+== 計畫訂單對應的採購單明細|PO-2026-W40-S01|2|RM-PCB|25|2026-W40|2026-W40
+== 計畫訂單對應的採購單明細|PO-2026-W40-S01|3|RM-LED|5000|2026-W40|2026-W41
+== 計畫訂單對應的採購單明細|PO-2026-W40-S01|4|RM-PCB|153|2026-W40|2026-W41
+== 計畫訂單對應的採購單明細|PO-2026-W40-S02|1|RM-CAP|1000|2026-W40|2026-W40
+== 計畫訂單對應的採購單明細|PO-2026-W40-S02|2|RM-IC|150|2026-W40|2026-W40
+== 計畫訂單對應的採購單明細|PO-2026-W40-S02|3|RM-PCB-D|150|2026-W40|2026-W40
+== 計畫訂單對應的採購單明細|PO-2026-W40-S02|4|RM-IC|100|2026-W40|2026-W41
+== kw_manufacturing_variance|kw_manufacturing_variance:FG-HIGHBAY-150|{"root": "FG-HIGHBAY-150", "good_qty": 225, "scrap_qty": 0, "total_ppv": 3987.7224, "reconciled": true, "total_variance": 72.0988, "total_output_qty": 225, "total_usage_variance": -3915.6236, "total_yield_variance": 0, "total_routing_variance": 0}
+== kw_manufacturing_variance|kw_manufacturing_variance:FG-PANEL-40|{"root": "FG-PANEL-40", "good_qty": 1204, "scrap_qty": 3, "total_ppv": 10695.9576, "reconciled": true, "total_variance": -2844.1378, "total_output_qty": 1207, "total_usage_variance": -14934.3334, "total_yield_variance": 1394.238, "total_routing_variance": 0}
+== lxg_inventory_aging|{"buckets": [{"bucket": "0-30", "lot_count": 18, "total_qty": 3973.705, "total_value": 92282.85, "value_share_pct": 94.29}, {"bucket": "31-60", "lot_count": 0, "total_qty": 0, "total_value": 0, "value_share_pct": 0}, {"bucket": "61-90", "lot_count": 1, "total_qty": 0.16, "total_value": 192, "value_share_pct": 0.2}, {"bucket": "91-180", "lot_count": 0, "total_qty": 0, "total_value": 0, "value_share_pct": 0}, {"bucket": "180+", "lot_count": 1, "total_qty": 36, "total_value": 5400, "value_share_pct": 5.52}], "total_qty": 4009.865, "as_of_date": "2026-12-27", "total_lots": 20, "total_value": 97874.85, "expired_value": 0, "obsolete_value": 5400, "slow_moving_value": 5400, "expiring_30d_value": 0, "weighted_avg_age_days": 29.35}
+== lxg_turnover_metrics|{"cogs": 1021426.24, "dio_days": 14.38, "period_days": 91, "avg_inventory": 161425.055, "turnover_ratio": 6.3276, "annualized_turns": 25.3798, "annualized_dio_days": 14.38, "gmroi_per_1pct_margin": 0.2538, "inventory_to_cogs_ratio": 0.158}
+== lxg_rop_policy|FG-HIGHBAY-150|23.288|true|13.288
+== lxg_rop_policy|FG-PANEL-40|123.2725|true|103.2725
+== lxg_rop_policy|RM-BOX|142.9794|false|0
+== lxg_rop_policy|RM-CAP|681.3873|false|0
+== lxg_rop_policy|RM-DIFF|127.7141|true|90.7741
+== lxg_rop_policy|RM-DRV-OLD|0|false|0
+== lxg_rop_policy|RM-FRAME|125.2099|true|88.2099
+== lxg_rop_policy|RM-HOUSING|42.4577|true|22.4577
+== lxg_rop_policy|RM-IC|299.2675|true|199.2675
+== lxg_rop_policy|RM-LED|5127.3573|true|5000
+== lxg_rop_policy|RM-LENS|24.4665|true|18.1015
+== lxg_rop_policy|RM-PASTE|3.0608|false|0
+== lxg_rop_policy|RM-PCB|165.9342|true|65.9342
+== lxg_rop_policy|RM-PCB-D|167.0065|true|117.0065
+== lxg_rop_policy|RM-SCREW|142.9794|false|0
+== lxg_rop_policy|SA-DRV|142.9794|true|84.9794
+== lxg_rop_policy|SA-LED-MOD|161.6534|true|114.6534
+== fs_cashflow_13w|{"ending_cash": 2352519.13, "weeks_count": 13, "opening_cash": 3000000, "min_cash_week": 10, "total_inflows": 1117300, "cash_conserved": true, "peak_shortfall": 0, "total_outflows": 1764780.87, "min_cash_buffer": 1500000, "net_cash_change": -647480.87, "min_closing_cash": 1862882.25, "weeks_below_buffer": 0, "conservation_residual": 0}
+== fs_cashflow_13w schedule|[
+    {
+        "week": 1,
+        "inflow": 0,
+        "outflow": 0,
+        "net_flow": 0,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 3000000,
+        "opening_cash": 3000000
+    },
+    {
+        "week": 2,
+        "inflow": 0,
+        "outflow": 420000,
+        "net_flow": -420000,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2580000,
+        "opening_cash": 3000000
+    },
+    {
+        "week": 3,
+        "inflow": 0,
+        "outflow": 0,
+        "net_flow": 0,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2580000,
+        "opening_cash": 2580000
+    },
+    {
+        "week": 4,
+        "inflow": 0,
+        "outflow": 0,
+        "net_flow": 0,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2580000,
+        "opening_cash": 2580000
+    },
+    {
+        "week": 5,
+        "inflow": 0,
+        "outflow": 48982.72,
+        "net_flow": -48982.72,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2531017.28,
+        "opening_cash": 2580000
+    },
+    {
+        "week": 6,
+        "inflow": 56150,
+        "outflow": 474445.32,
+        "net_flow": -418295.32,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2112721.96,
+        "opening_cash": 2531017.28
+    },
+    {
+        "week": 7,
+        "inflow": 67500,
+        "outflow": 27372.3,
+        "net_flow": 40127.7,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2152849.66,
+        "opening_cash": 2112721.96
+    },
+    {
+        "week": 8,
+        "inflow": 140000,
+        "outflow": 67445.2,
+        "net_flow": 72554.8,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2225404.46,
+        "opening_cash": 2152849.66
+    },
+    {
+        "week": 9,
+        "inflow": 41150,
+        "outflow": 53523.12,
+        "net_flow": -12373.12,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2213031.34,
+        "opening_cash": 2225404.46
+    },
+    {
+        "week": 10,
+        "inflow": 141550,
+        "outflow": 491699.09,
+        "net_flow": -350149.09,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 1862882.25,
+        "opening_cash": 2213031.34
+    },
+    {
+        "week": 11,
+        "inflow": 213850,
+        "outflow": 67616.99,
+        "net_flow": 146233.01,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2009115.26,
+        "opening_cash": 1862882.25
+    },
+    {
+        "week": 12,
+        "inflow": 223800,
+        "outflow": 77611.4,
+        "net_flow": 146188.6,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2155303.86,
+        "opening_cash": 2009115.26
+    },
+    {
+        "week": 13,
+        "inflow": 233300,
+        "outflow": 36084.73,
+        "net_flow": 197215.27,
+        "shortfall": 0,
+        "below_buffer": false,
+        "closing_cash": 2352519.13,
+        "opening_cash": 2155303.86
+    }
+]
+== fs_working_capital_ccc|{"ccc_days": 42.493945, "dio_days": 14.381538, "dpo_days": 18.745889, "dso_days": 46.858296, "period_days": 91, "net_working_capital": 1156712.495, "cash_released_per_day_cogs": 11224.464176, "cash_released_per_day_revenue": 25730.769231}
+== sxm_duplicate_payment|{"pairs": [{"day_diff": 4, "payment_a": "PAY-S03-1210", "payment_b": "PAY-S03-1214-DUP", "vendor_id": "S03", "match_type": "exact_duplicate", "pair_score": 100.0, "amount_diff_cents": 0}], "near_dup_count": 0, "total_payments": 42, "exact_dup_count": 1, "same_invoice_count": 0, "duplicate_pair_count": 1, "duplicate_risk_score": 36.0099, "duplicate_exposure_cents": 1274500}
+== sxm_structuring_detect|{"flagged": true, "clusters": [{"payment_ids": ["PAY-S01-1124-A", "PAY-S01-1125-B", "PAY-S01-1126-C"], "payment_count": 3, "window_end_day": 329, "counterparty_id": "S01", "threshold_ratio": 1.8312, "just_below_count": 0, "window_start_day": 327, "combined_amount_cents": 3662400}], "structuring_risk_score": 77.468, "approval_threshold_cents": 2000000, "suspicious_cluster_count": 1, "total_split_amount_cents": 3662400}
+== sxm_vendor_employee_collision|{"matches": [{"severity": "CRITICAL", "vendor_id": "S06", "department": "", "employee_id": "E04", "match_score": 85.0, "matched_fields": ["bank_account", "address"]}], "vendor_count": 6, "employee_count": 8, "bank_collisions": 1, "collision_count": 1, "phone_collisions": 0, "address_collisions": 1, "collision_risk_score": 75.0}
+== sxm_offhours_posting|{"flagged_ids": ["JE-M-A4"], "holiday_count": 0, "weekend_count": 1, "offhours_ratio": 0.0016, "total_postings": 628, "after_hours_count": 1, "offhours_risk_score": 0.1541, "offhours_total_count": 1, "manual_offhours_count": 1, "offhours_exposure_cents": 360000, "manual_offhours_exposure_cents": 360000}
+== sxm_journal_anomaly|{"total_entries": 628, "flagged_entries": [{"flags": ["UNUSUAL_ACCOUNT_PAIR"], "entry_id": "JE-M-A5A", "amount_cents": 1850000}, {"flags": ["MANUAL_EMPTY_DESC"], "entry_id": "JE-M-A5B", "amount_cents": 220000}], "journal_risk_score": 10.2156, "unusual_pair_count": 1, "late_reversal_count": 0, "anomalous_entry_count": 2, "empty_desc_manual_count": 1, "anomalous_exposure_cents": 2070000}
+== 總帳餘額|1101|銀行存款|2352519.13
+== 總帳餘額|1141|應收帳款|1205700.00
+== 總帳餘額|1191|其他應收款－供應商|12745.00
+== 總帳餘額|1211|原物料|74343.69
+== 總帳餘額|1212|在製品|0.00
+== 總帳餘額|1213|製成品|42031.18
+== 總帳餘額|2111|應付帳款|-210412.56
+== 總帳餘額|2141|應付費用|-214266.00
+== 總帳餘額|3101|權益－期初餘額|-3224975.25
+== 總帳餘額|4101|銷貨收入|-2341500.00
+== 總帳餘額|5111|銷貨成本|1021426.24
+== 總帳餘額|5121|進料價格差異|13500.00
+== 總帳餘額|5131|物料用量差異|1295.33
+== 總帳餘額|5141|生產報廢損失|1793.24
+== 總帳餘額|6111|薪資費用|1265800
