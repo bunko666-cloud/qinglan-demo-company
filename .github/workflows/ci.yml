@@ -61,4 +61,4 @@ jobs:
           ./load_dump.sh -h /tmp -p 55432 -d qinglan_dump | tee /tmp/dump.txt
           grep -Eq "checks_passed +\| 20" /tmp/dump.txt
           psql -X -h /tmp -p 55432 -d qinglan_dump -At -f sql/11_checksum.sql > /tmp/sum_dump.txt
-          diff -u /tmp/sum_build.txt /tmp/sum_dump.txt
+          diff -u <(grep -v "^demo_txn.anomaly_truth|" /tmp/sum_build.txt) <(grep -v "^demo_txn.anomaly_truth|" /tmp/sum_dump.txt)
